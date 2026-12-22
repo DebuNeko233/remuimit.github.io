@@ -1,5 +1,10 @@
 [
   {
+    "title": "从 70 分钟语音集到 Femme：我是怎么训出一个 GPT-SoVITS 语音模型的",
+    "link": "https://reimu0721.xyz/femme-gpt-sovits-training-log/",
+    "date": "2026-12-22"
+  },
+  {
     "title": "Days in NBH（上）",
     "link": "https://reimu0721.xyz/days-in-nbh-1/",
     "date": "2026-12-18"
@@ -22,11 +27,6 @@
   {
     "title": "异地备份：把博客数据推到家裡的树莓派",
     "link": "https://reimu0721.xyz/offsite-backup-raspberry-pi/",
-    "date": "2026-12-07"
-  },
-  {
-    "title": "发烧之路",
-    "link": "https://reimu0721.xyz/audiophile-journey/",
     "date": "2026-12-07"
   }
 ]
