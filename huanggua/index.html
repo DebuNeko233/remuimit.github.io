@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f3f5f8">
+  <title>黄瓜酱~</title>
+  <meta name="description" content="黄瓜酱~ 点击屏幕跳一跳。">
+  <link rel="icon" type="image/png" href="noto.png">
+  <link rel="license" href="credits.txt">
+  <link rel="preload" href="vomit.png" as="image">
+  <link rel="stylesheet" href="rain.css">
+  <script defer src="rain.js"></script>
+</head>
+<body>
+  <main>
+    <!-- 🥒 and 🤮: Microsoft Fluent Emoji, Google Noto Emoji and Twemoji
+         (Twitter, Inc. and contributors, CC BY 4.0). See credits.txt. -->
+    <div class="rain" aria-hidden="true"></div>
+    <div class="chat" aria-hidden="true"><div class="messages"></div></div>
+    <header>
+      <div class="score">跳跃 <output>0</output> 次</div>
+      <h1>黄瓜酱~</h1>
+      <button class="pause" aria-label="暂停" title="暂停"></button>
+    </header>
+    <button class="stage" aria-label="跳一跳">
+      <span class="shadow"></span>
+      <span class="jumper">
+        <span class="frame"><img src="avatar.jpg" alt="" width="640" height="640" draggable="false"></span>
+      </span>
+      <span class="prompt">跳一跳</span>
+    </button>
+  </main>
+</body>
+</html>

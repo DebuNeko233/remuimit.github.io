@@ -6,7 +6,9 @@ const { join } = require('node:path');
 hexo.extend.generator.register('home', function () {
   const root = this.base_dir;
   const posts = JSON.parse(readFileSync(join(root, 'posts.json'), 'utf8'));
-  const assets = readdirSync(join(root, 'assets')).map(name => 'assets/' + name);
+  const assets = ['assets', 'huanggua'].flatMap(directory =>
+    readdirSync(join(root, directory)).map(name => directory + '/' + name)
+  );
 
   return [
     {
