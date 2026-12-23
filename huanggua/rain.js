@@ -74,10 +74,23 @@ function setPaused(paused) {
 stage.addEventListener('click', jump);
 pause.addEventListener('click', () => setPaused(!scene.classList.contains('paused')));
 document.addEventListener('keydown', event => {
-  if (event.target === document.body && (event.code === 'Space' || event.code === 'Enter')) {
+  if (!scene.hidden && event.target === document.body && (event.code === 'Space' || event.code === 'Enter')) {
     event.preventDefault();
     if (!event.repeat) jump();
   }
 });
 
 if (matchMedia('(prefers-reduced-motion: reduce)').matches) setPaused(true);
+
+// 切换到游戏时停止物理模拟，返回时恢复此前的暂停状态和跳跃进度。
+let pausedBeforeGame = false;
+function showJumpScene(visible) {
+  if (visible) {
+    scene.hidden = false;
+    setPaused(pausedBeforeGame);
+  } else {
+    pausedBeforeGame = scene.classList.contains('paused');
+    setPaused(true);
+    scene.hidden = true;
+  }
+}
