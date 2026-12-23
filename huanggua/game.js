@@ -9,35 +9,31 @@
     frame.src = location.pathname;
     frame.style.cssText =
       'display:block;border:0;background:#eff2f6;width:min(390px,100vw);height:min(844px,100dvh);border-radius:16px;box-shadow:0 16px 56px #284c772b';
+    document.body.classList.add('mobile-preview');
     document.body.style.cssText =
-      'display:grid;place-items:center;height:100dvh;background:linear-gradient(140deg,#d3eeff,#f1f9ff 60%,#cff4ea)';
+      'display:grid;place-items:center;height:100dvh;background:var(--preview-bg,linear-gradient(140deg,#d3eeff,#f1f9ff 60%,#cff4ea))';
     document.body.replaceChildren(frame);
     return;
   }
 
+  const darkMode = matchMedia('(prefers-color-scheme: dark)');
   const board = $('board'),
     ctx = board.getContext('2d'),
     field = $('field');
   const touch = matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0;
-  const padQuery = matchMedia(
+  const mobileQuery = matchMedia(
     '(pointer: coarse), (max-width: 600px), (max-height: 500px) and (max-width: 1000px)'
   );
-  let mobile = padQuery.matches || touch,
-    swap = false,
-    stick = null,
+  let mobile = mobileQuery.matches || touch,
     waiting = false,
     prevTap = null;
   const game = $('game');
-  function padLayout() {
-    mobile = touch || padQuery.matches;
-    game.dataset.pad = mobile ? 'on' : 'off';
-    game.dataset.swap = swap ? 'yes' : 'no';
+  function syncMobileLayout() {
+    mobile = touch || mobileQuery.matches;
+    game.dataset.mobile = mobile ? 'on' : 'off';
   }
-  try {
-    swap = localStorage.getItem('hg-swap') === '1';
-  } catch {}
-  padLayout();
-  if (padQuery.addEventListener) padQuery.addEventListener('change', padLayout);
+  syncMobileLayout();
+  if (mobileQuery.addEventListener) mobileQuery.addEventListener('change', syncMobileLayout);
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)),
     rand = (lo, hi) => lo + Math.random() * (hi - lo);
   const tau = Math.PI * 2,
@@ -138,7 +134,6 @@
         !waiting
       )
         pause();
-      if (stick && (Math.abs(sx - 1) > 0.15 || Math.abs(sy - 1) > 0.15)) resetStick();
     }
     $('chats').replaceChildren();
   }
@@ -185,13 +180,7 @@
       localStorage.setItem('hg-muted', muted ? '1' : '0');
     } catch {}
   };
-  function resetStick() {
-    stick = null;
-    $('knob').style.transform = '';
-    $('stick').classList.remove('held');
-  }
   function inputsOff() {
-    resetStick();
     prevTap = null;
     drag = null;
     keys.clear();
@@ -213,7 +202,7 @@
   }
   let practice = 0;
   function start(which = 0) {
-    padLayout();
+    syncMobileLayout();
     practice = Number.isInteger(which) ? which : 0;
     if (state === 'home') showJumpScene(false);
     ++run;
@@ -264,7 +253,7 @@
     announce(
       '黄瓜酱的极限忍耐',
       mobile
-        ? '滑动场地或拨动摇杆开始<br>躲开黄瓜，反胃值别到 100%'
+        ? '在场内滑动手指开始<br>躲开黄瓜，反胃值别到 100%'
         : '移动鼠标或用方向键躲开黄瓜<br>反胃值达到 100% 就会吐！',
       (practice ? '练习 · ' : '第一波 · ') + phases[stage % 4],
       0
@@ -339,7 +328,7 @@
       'ready',
       cd > 0 ? (mobile ? '' : '冷却 ') + Math.max(0.1, cd).toFixed(1) + 's' : mobile ? '冲击波' : '呕吐冲击波'
     );
-    if (mobile) put('tip', cd > 0 ? '冷却中' : '点击释放');
+    if (mobile) put('tip', waiting ? '滑动后可用' : cd > 0 ? '冷却中' : '也可双击场地');
     else put('tip', '空格释放 · 冷却 8 秒');
     const status =
       (ice > 0 ? '<span>🧊 ' + Math.ceil(ice) + 's</span>' : '') +
@@ -485,18 +474,14 @@
       Number(keys.has('ArrowDown') || keys.has('KeyS')) - Number(keys.has('ArrowUp') || keys.has('KeyW'));
     const r = Math.min(26 * u, W / 4, H / 4),
       top = stage % 4 === 3 ? Math.min(92 * u, H * 0.34) : r;
-    if (stick) {
-      const v = dt * Math.max(u * 374, 205);
-      p.tx = p.x + v * stick.ax;
-      p.ty = p.y + v * stick.ay;
-    } else if (ax || ay) {
+    if (ax || ay) {
       const v = (dt * u * 330) / Math.hypot(ax, ay);
       p.tx = p.x + v * ax;
       p.ty = p.y + v * ay;
     }
     p.tx = clamp(p.tx, r, W - r);
     p.ty = clamp(p.ty, top, H - r);
-    const f = stick || ax || ay ? 1 : 1 - Math.exp(-(mobile ? 43 : 26) * dt);
+    const f = ax || ay ? 1 : 1 - Math.exp(-(mobile ? 43 : 26) * dt);
     p.x += (p.tx - p.x) * f;
     p.y += (p.ty - p.y) * f;
     spin += dt * (0.92 + gut * 0.048);
@@ -627,7 +612,7 @@
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     if (border) {
-      ctx.strokeStyle = '#fff';
+      ctx.strokeStyle = darkMode.matches ? '#071221' : '#fff';
       ctx.lineWidth = border;
       ctx.lineJoin = 'round';
       ctx.strokeText(text, x, y);
@@ -708,16 +693,16 @@
         const x = b.right ? W - 30 : 30,
           y = 33;
         ctx.save();
-        ctx.globalAlpha = Math.min(0.45, b.life);
+        ctx.globalAlpha = Math.min(darkMode.matches ? 0.72 : 0.45, b.life);
         if (b.right) picture(sprites.fluent, x, y, 31);
         else face(x, y, 16);
         const bx = b.right ? x - 68 : x + 68;
         ctx.beginPath();
         if (ctx.roundRect) ctx.roundRect(bx - 46, y - 16, 92, 32, 11);
         else ctx.rect(bx - 46, y - 16, 92, 32);
-        ctx.fillStyle = b.right ? '#32aaff' : 'white';
+        ctx.fillStyle = darkMode.matches ? (b.right ? '#1467b5' : '#344e6d') : (b.right ? '#32aaff' : 'white');
         ctx.fill();
-        label(b.text, bx, y, 13, b.right ? 'white' : '#314569');
+        label(b.text, bx, y, 13, b.right || darkMode.matches ? 'white' : '#314569');
         ctx.restore();
       }
     if (stage % 4 === 3) drawBoss();
@@ -767,7 +752,7 @@
     for (const a of fx) {
       ctx.globalAlpha = Math.min(1, (a.life / a.dur) * 2);
       if (a.vomit) picture(sprites.vomit, a.x, a.y, a.r * 2);
-      else if (a.text) label(a.text, clamp(a.x, 45, W - 45), Math.max(18, a.y), 19 * u + 2, a.color, 4);
+      else if (a.text) label(a.text, clamp(a.x, 45, W - 45), Math.max(18, a.y), 19 * u + 2, darkMode.matches ? (a.color === '#f83e5b' ? '#ff96a3' : '#8cdbff') : a.color, 4);
       else circle(a.x, a.y, a.r, a.color);
     }
     ctx.restore();
@@ -830,8 +815,7 @@
     dialog(
       '暂停一下',
       `<strong>黄瓜酱的极限忍耐 · ${Math.max(0, t).toFixed(1)} 秒${practice ? '（练习）' : ''}</strong>
- <p>${mobile ? '滑动或拨摇杆移动。点技能键、双击场地或移动时用另一指轻点，都能放冲击波。' : '移动鼠标或用方向键、WASD 躲避，空格释放冲击波。'}每 30 秒换一波，反胃值满就会吐。</p>
- ${mobile ? '<button id="swap">切换摇杆位置</button>' : ''}
+ <p>${mobile ? '在场内任意位置滑动即可移动头像。点技能键、双击场地或滑动时用另一指轻点，都能释放冲击波。' : '移动鼠标或用方向键、WASD 躲避，空格释放冲击波。'}每 30 秒换一波，反胃值满就会吐。</p>
  <details ${mobile ? '' : 'open'}><summary>道具与伤害</summary>
  <div class="pickup"><i>🥒</i>普通黄瓜和瓜片 +10%，大黄瓜 +30%</div>
  <div class="pickup"><i>🥛</i>牛奶降低 20% 反胃值</div>
@@ -849,22 +833,6 @@
         ['重新开始', () => start(practice)]
       ]
     );
-    if (mobile) {
-      const btn = $('swap');
-      const sync = () => {
-        btn.textContent = '摇杆在' + (swap ? '右' : '左') + '侧　⇄　换到' + (swap ? '左' : '右') + '侧';
-        btn.setAttribute('aria-pressed', String(swap));
-      };
-      sync();
-      btn.onclick = () => {
-        swap = !swap;
-        padLayout();
-        sync();
-        try {
-          localStorage.setItem('hg-swap', swap ? '1' : '0');
-        } catch {}
-      };
-    }
     for (const button of document.querySelectorAll('.select'))
       button.onclick = () => start(+button.dataset.wave);
   }
@@ -875,12 +843,7 @@
     wake();
     if (mobile && !waiting) {
       waiting = true;
-      announce(
-        '准备好了吗？',
-        '滑动场地或拨动摇杆继续',
-        '第 ' + (stage + 1) + ' 波 · ' + phases[stage % 4],
-        t
-      );
+      announce('准备好了吗？', '在场内滑动手指继续', '第 ' + (stage + 1) + ' 波 · ' + phases[stage % 4], t);
     }
     last = performance.now();
     hud();
@@ -1000,12 +963,13 @@
     } catch {}
   }
   function secondFinger(e) {
-    if ((stick && stick.id !== e.pointerId) || (drag && drag.id !== e.pointerId)) {
+    if (drag && drag.id !== e.pointerId) {
       if (e.pointerType === 'touch') blast();
       return true;
     }
     return false;
   }
+  // 按相对位移控制头像，手指可以从场内任意位置开始拖动。
   board.addEventListener('pointerdown', (e) => {
     if (state !== 'playing' || secondFinger(e)) return;
     if (e.pointerType === 'mouse' && !mobile) {
@@ -1014,7 +978,6 @@
       return;
     }
     const opening = waiting;
-    activate();
     const x = e.clientX,
       y = e.clientY,
       now = performance.now();
@@ -1025,13 +988,17 @@
     grab(board, e);
   });
   board.addEventListener('pointermove', (e) => {
-    if (state !== 'playing' || stick) return;
+    if (state !== 'playing') return;
     if (e.pointerType === 'mouse' && !mobile) {
       activate();
       point(e);
       return;
     }
     if (drag && drag.id === e.pointerId) {
+      if (waiting) {
+        if (Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) < 3) return;
+        activate();
+      }
       const dx = e.clientX - drag.x,
         dy = e.clientY - drag.y;
       if (Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) > 8) drag.moved = true;
@@ -1049,38 +1016,6 @@
       if (type === 'pointerup' && !drag.moved && now - drag.time < 215)
         prevTap = { time: now, x: e.clientX, y: e.clientY };
       drag = null;
-    });
-  // 摇杆倾斜量控制速度，场内拖动按相对位移移动。
-  function steer(e) {
-    if (!stick || e.pointerId !== stick.id) return;
-    const x = e.clientX - stick.x,
-      y = e.clientY - stick.y,
-      d = Math.hypot(x, y),
-      r = stick.r;
-    const dx = x / (d || 1),
-      dy = y / (d || 1),
-      distance = Math.min(r, d);
-    const amplitude = clamp((distance - 3) / (r - 3), 0, 1);
-    stick.ax = dx * amplitude;
-    stick.ay = dy * amplitude;
-    $('knob').style.transform = 'translate3d(' + dx * distance + 'px,' + dy * distance + 'px,0)';
-    if (amplitude > 0) activate();
-  }
-  $('stick').addEventListener('pointerdown', (e) => {
-    if (state !== 'playing' || secondFinger(e)) return;
-    const box = $('pad').getBoundingClientRect();
-    const x = box.left + box.width / 2,
-      y = box.top + box.height / 2;
-    stick = { id: e.pointerId, x, y, r: Math.max(17, box.width * 0.31), ax: 0, ay: 0 };
-    prevTap = null;
-    $('stick').classList.add('held');
-    grab($('stick'), e);
-    steer(e);
-  });
-  $('stick').addEventListener('pointermove', steer);
-  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'])
-    $('stick').addEventListener(type, (e) => {
-      if (stick?.id === e.pointerId) resetStick();
     });
   $('blast').addEventListener('pointerdown', (e) => {
     if (e.pointerType === 'touch') {

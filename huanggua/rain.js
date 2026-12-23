@@ -6,7 +6,6 @@ const shadow = document.querySelector('.shadow');
 const messages = document.querySelector('.messages');
 const score = document.querySelector('output');
 const pause = document.querySelector('.pause');
-const promptText = document.querySelector('.prompt');
 const rain = createRain(sky, avatar, document.querySelector('header'));
 
 // 模拟 QQ 消息，左右交替冒泡，固定保留最近十条。
@@ -63,8 +62,6 @@ function setPaused(paused) {
   rain.setPaused(paused);
   pause.title = paused ? '继续' : '暂停';
   pause.setAttribute('aria-label', pause.title);
-  promptText.textContent = paused ? '继续' : '跳一跳';
-  stage.setAttribute('aria-label', paused ? '继续并跳一跳' : '跳一跳');
   for (const animation of jumpAnimations) {
     if (animation.playState === 'running' && paused) animation.pause();
     if (animation.playState === 'paused' && !paused) animation.play();
