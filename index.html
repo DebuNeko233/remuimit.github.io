@@ -1,247 +1,176 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>红白Reimu的小窝 — reimu0721.xyz</title>
-<meta name="description" content="红白Reimu的个人博客：记录折腾、生活和想法。欢迎来玩喵~">
-<meta name="theme-color" content="#0a0c10">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230a0c10'/><text x='50' y='72' font-size='58' text-anchor='middle' fill='%23ff3d54' font-family='Georgia,serif'>喵</text></svg>">
-<style>
-  :root{
-    --bg:#0a0c10; --surface:#12161f; --surface-2:#171c27; --line:#232936;
-    --ink:#eef1f7; --muted:#8f97a9; --accent:#ff3d54; --accent-2:#ff7a8a;
-    --glow:rgba(255,61,84,.16);
-  }
-  *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
-  body{
-    margin:0;background:var(--bg);color:var(--ink);
-    font-family:"Inter","SF Pro Display",-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;
-    line-height:1.65;-webkit-font-smoothing:antialiased;overflow-x:hidden;
-  }
-  ::selection{background:var(--accent);color:#fff}
-  a{color:inherit;text-decoration:none}
-  .grid-bg{
-    position:fixed;inset:0;z-index:-2;pointer-events:none;
-    background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),
-                     linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
-    background-size:64px 64px;
-    mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 30%,transparent 78%);
-    -webkit-mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 30%,transparent 78%);
-  }
-  .glow{position:fixed;z-index:-1;pointer-events:none;border-radius:50%;filter:blur(90px);background:var(--glow)}
-  .glow.a{width:600px;height:600px;top:-260px;right:-140px}
-  .glow.b{width:420px;height:420px;bottom:-200px;left:-140px;background:rgba(255,255,255,.045)}
-  .wrap{width:min(1080px,calc(100% - 48px));margin:0 auto}
-
-  header{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);background:rgba(10,12,16,.72);border-bottom:1px solid var(--line)}
-  .nav{display:flex;align-items:center;justify-content:space-between;height:64px}
-  .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px}
-  .brand .dot{width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 14px var(--accent)}
-  .brand small{color:var(--muted);font-weight:400;font-size:12px;margin-left:2px;letter-spacing:.06em}
-  .nav-links{display:flex;gap:26px;font-size:13.5px;color:var(--muted)}
-  .nav-links a{transition:color .2s}
-  .nav-links a:hover{color:var(--accent-2)}
-
-  .hero{padding:92px 0 76px;display:grid;grid-template-columns:1.18fr .82fr;gap:64px;align-items:center}
-  .eyebrow{display:inline-flex;align-items:center;gap:8px;margin:0 0 20px;font-size:11.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--accent-2);font-weight:600}
-  .eyebrow::before{content:"";width:26px;height:1px;background:var(--accent)}
-  h1{margin:0;font-size:clamp(52px,7.4vw,100px);line-height:1.02;letter-spacing:-.045em;font-family:Georgia,"Times New Roman",serif;font-weight:400}
-  h1 .accent{color:var(--accent)}
-  .domain{margin:16px 0 0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15px;color:var(--muted);letter-spacing:.04em}
-  .domain b{color:var(--ink)}
-  .typing{margin:24px 0 0;font-size:17px;color:var(--muted);min-height:27px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
-  .caret{display:inline-block;width:9px;height:19px;margin-left:4px;vertical-align:-3px;background:var(--accent);animation:blink 1.1s steps(1) infinite}
-  @keyframes blink{50%{opacity:0}}
-  .cta-row{display:flex;gap:14px;margin-top:34px;flex-wrap:wrap}
-  .btn{display:inline-flex;align-items:center;gap:9px;padding:13px 22px;border-radius:11px;font-size:14.5px;font-weight:600;transition:transform .18s,background .2s,box-shadow .2s,border-color .2s;border:1px solid transparent}
-  .btn.primary{background:var(--accent);color:#fff;box-shadow:0 10px 34px rgba(255,61,84,.30)}
-  .btn.primary:hover{transform:translateY(-2px);box-shadow:0 14px 40px rgba(255,61,84,.42)}
-  .btn.ghost{border-color:var(--line);color:var(--ink);background:rgba(255,255,255,.02)}
-  .btn.ghost:hover{border-color:var(--accent);color:var(--accent-2);transform:translateY(-2px)}
-
-  .visual{position:relative;justify-self:end;width:100%;max-width:350px}
-  .postcard{
-    position:relative;border-radius:22px;border:1px solid var(--line);overflow:hidden;
-    background:radial-gradient(120% 120% at 30% 15%,rgba(255,61,84,.20),transparent 55%),
-               radial-gradient(120% 120% at 85% 90%,rgba(255,255,255,.09),transparent 55%),
-               var(--surface);
-    box-shadow:0 30px 80px rgba(0,0,0,.5);animation:float 7s ease-in-out infinite;
-  }
-  @keyframes float{50%{transform:translateY(-9px)}}
-  .postcard .bar{display:flex;gap:6px;padding:13px 15px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.02)}
-  .postcard .bar i{width:9px;height:9px;border-radius:50%;background:#2c3342}
-  .postcard .bar i:first-child{background:var(--accent)}
-  .postcard .body{padding:26px 24px 30px}
-  .postcard .cat{font-size:56px;line-height:1;margin:0 0 14px}
-  .postcard .url{font-family:ui-monospace,monospace;font-size:13px;color:var(--accent-2);margin:0 0 6px}
-  .postcard .desc{margin:0;font-size:13px;color:var(--muted)}
-  .postcard .stamp{
-    position:absolute;right:18px;bottom:16px;font-size:10.5px;letter-spacing:.18em;color:var(--muted);
-    padding:5px 10px;border:1px dashed var(--line);border-radius:999px;background:rgba(10,12,16,.6);
-  }
-
-  section{padding:62px 0}
-  .sec-head{display:flex;align-items:baseline;gap:16px;margin-bottom:32px}
-  .sec-head h2{margin:0;font-size:26px;letter-spacing:-.02em;font-weight:600}
-  .sec-head .idx{font-family:ui-monospace,monospace;font-size:13px;color:var(--accent);letter-spacing:.12em}
-  .sec-head .line{flex:1;height:1px;background:var(--line)}
-  .sec-head .more{font-size:13px;color:var(--muted);transition:color .2s}
-  .sec-head .more:hover{color:var(--accent-2)}
-
-  .posts{display:flex;flex-direction:column;border-top:1px solid var(--line)}
-  .post{display:flex;align-items:baseline;gap:20px;padding:17px 6px;border-bottom:1px solid var(--line);transition:background .18s,transform .18s}
-  .post:hover{background:rgba(255,61,84,.05);transform:translateX(4px)}
-  .post time{flex:none;width:96px;font-family:ui-monospace,monospace;font-size:12.5px;color:var(--muted)}
-  .post .t{font-size:15.5px;color:var(--ink);transition:color .18s}
-  .post:hover .t{color:var(--accent-2)}
-  .post .a{margin-left:auto;flex:none;color:var(--muted);font-size:14px;transition:color .18s}
-  .post:hover .a{color:var(--accent)}
-  .posts-empty{padding:26px 6px;color:var(--muted);font-size:14px}
-
-  .about p{margin:0 0 16px;color:var(--muted);font-size:16.5px;max-width:720px}
-  .about p b{color:var(--ink);font-weight:600}
-  .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
-  .chip{padding:7px 13px;border-radius:999px;font-size:12.5px;background:var(--surface-2);border:1px solid var(--line);transition:border-color .2s,color .2s}
-  .chip:hover{border-color:var(--accent);color:var(--accent-2)}
-
-  footer{border-top:1px solid var(--line);padding:32px 0 44px;margin-top:40px}
-  .foot{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:13px}
-  .foot a{color:var(--accent-2)}
-  .foot .heart{color:var(--accent)}
-
-  @media (max-width:880px){
-    .hero{grid-template-columns:1fr;gap:44px;padding-top:60px}
-    .visual{justify-self:start;max-width:300px}
-    .nav-links{display:none}
-    .post{flex-wrap:wrap;gap:6px 14px}
-    .post time{width:auto}
-    .post .a{display:none}
-  }
-  @media (prefers-reduced-motion:reduce){
-    .postcard{animation:none}.caret{animation:none}
-  }
-</style>
-</head>
-<body>
-<div class="grid-bg"></div>
-<div class="glow a"></div>
-<div class="glow b"></div>
-
-<header>
-  <div class="wrap nav">
-    <a class="brand" href="#top"><span class="dot"></span>红白Reimu的小窝<small>reimu0721.xyz</small></a>
-    <nav class="nav-links">
-      <a href="#posts">最新文章</a>
-      <a href="#about">关于小窝</a>
-      <a href="https://reimu0721.xyz" target="_blank" rel="noopener">进入博客 ↗</a>
-    </nav>
-  </div>
-</header>
-
-<main class="wrap" id="top">
-  <section class="hero">
-    <div>
-      <p class="eyebrow">个人博客 · personal blog</p>
-      <h1>红白Reimu的<br><span class="accent">小窝</span></h1>
-      <p class="domain">→ <b>reimu0721.xyz</b></p>
-      <p class="typing"><span id="typed"></span><span class="caret"></span></p>
-      <div class="cta-row">
-        <a class="btn primary" href="https://reimu0721.xyz" target="_blank" rel="noopener">进入博客 →</a>
-        <a class="btn ghost" href="https://github.com/Remuimit" target="_blank" rel="noopener">GitHub</a>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fffaf6">
+  <title>红白Reimu的小窝 · www.reimu0721.xyz</title>
+  <meta name="description" content="来博丽神社抽一支御神签，翻翻 AI 实验和建站笔记，和大家一起下国际象棋，在留言板挂一块绘马。">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="红白Reimu的小窝">
+  <meta property="og:description" content="来博丽神社抽一支御神签，翻翻 AI 实验和建站笔记，和大家一起下国际象棋，在留言板挂一块绘马。">
+  <meta property="og:image" content="https://remuimit.github.io/assets/preview.png">
+  <meta property="og:url" content="https://remuimit.github.io/">
+  <link rel="canonical" href="https://remuimit.github.io/">
+  <link rel="icon" href="/assets/yinyang.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/source-cn.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/reimu.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/site.css">
+  <script defer src="/assets/site.js"></script>
+<meta name="generator" content="Hexo 8.1.2"></head>
+<body id="top">
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="out" viewBox="0 0 24 24"><path d="M6 18 18 6M6.5 6H18v11.5"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+    <symbol id="gate" viewBox="0 0 48 48" fill="currentColor">
+      <path d="M1 5Q24 10.7 47 5l-2.6 5Q24 14.6 3.6 10zM6 12.3q18 3.5 36 0l-1 3.4a96 96 0 0 1-34 0z"/>
+      <path d="M10.6 15h5L14 42H8.5zm21.8 0h5l2.1 27H34zM4 20h40v4H4zm17-4h6v5h-6zM7 40h8.5v3.5H7zm25.5 0H41v3.5h-8.5z"/>
+      <path d="M14 24q10 6.8 20 0M18 26v4m6-2v4m6-6v4" fill="none" stroke="currentColor" stroke-width="1.7"/>
+    </symbol>
+  </svg>
+  <header class="header">
+    <div class="wrap header-row">
+      <a href="#top" class="brand">
+        <svg class="gate" aria-hidden="true"><use href="#gate"/></svg>
+        <span>红白<em>Reimu</em>的小窝</span>
+      </a>
+      <nav id="nav" aria-label="站点导航">
+        <a href="#top" aria-current="location">首页</a>
+        <a href="#guide">小窝导览</a>
+        <a href="#posts">近期更新</a>
+        <a target="_blank" rel="noopener" href="https://www.reimu0721.xyz/about/">关于小窝 <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
+      </nav>
+      <div class="actions">
+        <a class="github" target="_blank" rel="noopener" href="https://github.com/Remuimit" aria-label="红白Reimu 的 GitHub" title="GitHub">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .7a11.6 11.6 0 0 0-3.66 22.61c.58.1.8-.25.8-.56v-2.16c-3.27.71-3.96-1.4-3.96-1.4-.54-1.35-1.31-1.71-1.31-1.71-1.07-.73.08-.72.08-.72 1.18.08 1.8 1.21 1.8 1.21 1.05 1.8 2.75 1.28 3.42.98.1-.76.41-1.28.75-1.58-2.61-.3-5.35-1.3-5.35-5.79 0-1.28.46-2.33 1.21-3.15-.12-.3-.52-1.49.12-3.11 0 0 .99-.32 3.23 1.2a11.16 11.16 0 0 1 5.89 0c2.24-1.52 3.23-1.2 3.23-1.2.64 1.62.24 2.81.12 3.11.75.82 1.21 1.87 1.21 3.15 0 4.5-2.75 5.49-5.36 5.78.42.36.8 1.08.8 2.19v3.2c0 .31.21.67.81.56A11.6 11.6 0 0 0 12 .7Z"/></svg>
+        </a>
+        <a class="button header-visit" target="_blank" rel="noopener" href="https://www.reimu0721.xyz/">访问主站 <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
+        <button class="menu" aria-label="菜单" aria-expanded="false" aria-controls="nav" hidden>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        </button>
       </div>
     </div>
-    <div class="visual">
-      <div class="postcard" aria-hidden="true">
-        <div class="bar"><i></i><i></i><i></i></div>
-        <div class="body">
-          <p class="cat">🐱</p>
-          <p class="url">https://reimu0721.xyz</p>
-          <p class="desc">这是一个个人博客，欢迎来玩喵~</p>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="welcome">
+      <img class="hero-art" src="/assets/shrine.webp" alt="" width="999" height="1421" fetchpriority="high">
+      <div class="petals" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="wrap">
+        <a class="address" target="_blank" rel="noopener" href="https://www.reimu0721.xyz/">www.reimu0721.xyz</a>
+        <h1 id="welcome">红白<em>Reimu</em>的小窝</h1>
+        <p>欢迎来博丽神社坐坐，喝杯茶，抽一支御神签。<br>这里有技术手记、生活随笔，还有等你落子的棋局。</p>
+        <div class="hero-actions">
+          <a class="button primary" target="_blank" rel="noopener" href="https://www.reimu0721.xyz/">进入小窝 <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
+          <a class="button play" target="_blank" rel="noopener" href="https://www.reimu0721.xyz/hakurei-shrine-promo-video/">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path fill="currentColor" stroke="none" d="M10 7.5v9l7-4.5z"/></svg>
+            观看宣传片
+          </a>
         </div>
-        <span class="stamp">REIMU'S NEST</span>
       </div>
+    </section>
+
+    <section class="wrap guide" id="guide" aria-labelledby="guide-title">
+      <h2 id="guide-title"><span>小窝导览</span></h2>
+      <div class="destinations">
+        <a class="destination scroll" target="_blank" rel="noopener" href="https://www.reimu0721.xyz/gui_dang/">
+          <img src="/assets/scroll.webp" alt="">
+          <h3>文章归档</h3>
+          <p>技术手记与生活随笔</p>
+          <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
+        </a>
+        <a class="destination furin" target="_blank" rel="noopener" href="https://www.reimu0721.xyz/moments/">
+          <img src="/assets/furin.webp" alt="">
+          <h3>日常说说</h3>
+          <p>看看最近在忙什么</p>
+          <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
+        </a>
+        <a class="destination gamepad" target="_blank" rel="noopener" href="https://www.reimu0721.xyz/vote-chess/">
+          <img src="/assets/gamepad.webp" alt="">
+          <h3>公共通讯棋</h3>
+          <p>投票决定下一步棋</p>
+          <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
+        </a>
+        <a class="destination ema" target="_blank" rel="noopener" href="https://www.reimu0721.xyz/comments/">
+          <img src="/assets/ema.webp" alt="">
+          <h3>绘马留言板</h3>
+          <p>把心愿挂在这里</p>
+          <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
+        </a>
+      </div>
+    </section>
+
+    <section class="wrap updates" id="posts" aria-labelledby="updates-title">
+      <div class="updates-heading">
+        <h2 id="updates-title">近期更新</h2>
+        <a target="_blank" rel="noopener" href="https://www.reimu0721.xyz/gui_dang/">全部文章 <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
+      </div>
+      <ul class="post-list">
+        <li>
+          <a target="_blank" rel="noopener" href="https://reimu0721.xyz/femme-gpt-sovits-training-log/">
+            <time datetime="2026-12-22">2026-12-22</time>
+            <span>从 70 分钟语音集到 Femme：我是怎么训出一个 GPT-SoVITS 语音模型的</span>
+            <svg class="icon" aria-hidden="true"><use href="#out"/></svg>
+          </a>
+        </li>
+        <li>
+          <a target="_blank" rel="noopener" href="https://reimu0721.xyz/days-in-nbh-1/">
+            <time datetime="2026-12-18">2026-12-18</time>
+            <span>Days in NBH（上）</span>
+            <svg class="icon" aria-hidden="true"><use href="#out"/></svg>
+          </a>
+        </li>
+        <li>
+          <a target="_blank" rel="noopener" href="https://reimu0721.xyz/school-cafe-shelf-gone/">
+            <time datetime="2026-12-15">2026-12-15</time>
+            <span>学校咖啡馆的架子没了</span>
+            <svg class="icon" aria-hidden="true"><use href="#out"/></svg>
+          </a>
+        </li>
+        <li>
+          <a target="_blank" rel="noopener" href="https://reimu0721.xyz/pukey-goddess-shot-trick-review/">
+            <time datetime="2026-12-11">2026-12-11</time>
+            <span>『酒鬼女神的酒诡』玩后感</span>
+            <svg class="icon" aria-hidden="true"><use href="#out"/></svg>
+          </a>
+        </li>
+        <li>
+          <a target="_blank" rel="noopener" href="https://reimu0721.xyz/quit-ai/">
+            <time datetime="2026-12-11">2026-12-11</time>
+            <span>戒AI</span>
+            <svg class="icon" aria-hidden="true"><use href="#out"/></svg>
+          </a>
+        </li>
+        <li>
+          <a target="_blank" rel="noopener" href="https://reimu0721.xyz/offsite-backup-raspberry-pi/">
+            <time datetime="2026-12-07">2026-12-07</time>
+            <span>异地备份：把博客数据推到家裡的树莓派</span>
+            <svg class="icon" aria-hidden="true"><use href="#out"/></svg>
+          </a>
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <footer id="about">
+    <div class="wrap footer-row">
+      <div>
+        <a class="footer-link" target="_blank" rel="noopener" href="https://www.reimu0721.xyz/">前往博丽神社 <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
+        <p>© 2026 红白Reimu <span>·</span> Hexo &amp; GitHub Pages</p>
+      </div>
+      <img src="/assets/landscape.webp" width="560" height="251" loading="lazy" alt="">
     </div>
-  </section>
+  </footer>
 
-  <section id="posts">
-    <div class="sec-head">
-      <span class="idx">01</span><h2>最新文章</h2><span class="line"></span>
-      <a class="more" href="https://reimu0721.xyz" target="_blank" rel="noopener">查看全部 ↗</a>
+  <dialog aria-labelledby="film-title">
+    <div class="film-header">
+      <strong id="film-title">一分钟逛完博丽神社</strong>
+      <button class="close" aria-label="关闭宣传片" autofocus>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg>
+      </button>
     </div>
-    <div class="posts" id="post-list">
-      <p class="posts-empty">正在加载最新文章…</p>
-    </div>
-  </section>
-
-  <section class="about" id="about">
-    <div class="sec-head"><span class="idx">02</span><h2>关于小窝</h2><span class="line"></span></div>
-    <p>这里是 <b>红白Reimu</b> 的个人博客，记录折腾硬件、写代码、玩游戏和日常琐事的角落。</p>
-    <p>内容主要围绕 <b>AI 与工具</b>、<b>Web 折腾</b>、<b>音乐</b> 和 <b>围棋</b>，也会有些碎碎念。如果你也喜欢这些东西，欢迎来博客坐坐、留个言喵~</p>
-    <div class="chips">
-      <span class="chip">AI 与工具</span>
-      <span class="chip">Web 折腾</span>
-      <span class="chip">音乐</span>
-      <span class="chip">围棋</span>
-      <span class="chip">树莓派</span>
-      <span class="chip">猫娘 🐱</span>
-    </div>
-  </section>
-</main>
-
-<footer>
-  <div class="wrap foot">
-    <span>© <span id="year">2026</span> 红白Reimu · <a href="https://reimu0721.xyz" target="_blank" rel="noopener">reimu0721.xyz</a></span>
-    <span>Built with <span class="heart">♥</span> and GitHub Pages</span>
-  </div>
-</footer>
-
-<script>
-(function(){
-  document.getElementById('year').textContent = new Date().getFullYear();
-
-  /* 打字机标语 */
-  var lines = ['这是一个个人博客，欢迎来玩喵~', '记录折腾、生活和想法。', 'AI、Web、音乐、围棋，什么都写点。', '欢迎来玩喵~ 🐱'];
-  var el = document.getElementById('typed'), li = 0, ci = 0, back = false;
-  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduce) { el.textContent = lines[0]; } else {
-    (function tick(){
-      var cur = lines[li];
-      if (!back) {
-        ci++; el.textContent = cur.slice(0, ci);
-        if (ci === cur.length) { back = true; return setTimeout(tick, 1900); }
-        return setTimeout(tick, 70 + Math.random() * 60);
-      }
-      ci--; el.textContent = cur.slice(0, ci);
-      if (ci === 0) { back = false; li = (li + 1) % lines.length; return setTimeout(tick, 320); }
-      return setTimeout(tick, 26);
-    })();
-  }
-
-  /* 最新文章：读取同源 posts.json（由 GitHub Action 定时更新），失败则用内置快照 */
-  var fallback = [
-    {"title":"我和AI","link":"https://reimu0721.xyz/me-and-ai/","date":"2026-11-22"},
-    {"title":"Gemini 4 Argon 接入 SillyTavern 体验：难接但写得真好","link":"https://reimu0721.xyz/gemini-4-argon-sillytavern/","date":"2026-11-17"},
-    {"title":"新功能：网易云音乐卡片，贴个链接就能分享歌","link":"https://reimu0721.xyz/netease-music-card/","date":"2026-11-16"},
-    {"title":"故障修复：一个百分号，让 28 个页面打不开了九天","link":"https://reimu0721.xyz/comment-form-500-fix-20261116/","date":"2026-11-16"},
-    {"title":"给神社添几件小物：用 AI 生图做的七处小装饰","link":"https://reimu0721.xyz/shrine-small-decorations-ai-art/","date":"2026-11-10"},
-    {"title":"我的群友黄瓜酱","link":"https://reimu0721.xyz/my-friend-huangguajiang/","date":"2026-11-09"}
-  ];
-  function render(list) {
-    var box = document.getElementById('post-list');
-    if (!list || !list.length) { box.innerHTML = '<p class="posts-empty">暂无文章，去博客看看 →</p>'; return; }
-    box.innerHTML = list.map(function(p){
-      return '<a class="post" href="' + p.link + '" target="_blank" rel="noopener">' +
-             '<time>' + p.date + '</time><span class="t">' + p.title + '</span><span class="a">↗</span></a>';
-    }).join('');
-  }
-  render(fallback);
-  fetch('posts.json?t=' + Date.now(), {cache: 'no-store'})
-    .then(function(r){ return r.ok ? r.json() : Promise.reject(r.status); })
-    .then(function(list){ if (Array.isArray(list) && list.length) render(list); })
-    .catch(function(){ /* 保留内置快照 */ });
-})();
-</script>
+    <video controls playsinline preload="none" src="https://reimu0721.xyz/wp-content/uploads/2026/10/reimu-promo-2026.mp4" aria-label="红白Reimu的小窝宣传片"></video>
+    <a class="film-page" target="_blank" rel="noopener" href="https://www.reimu0721.xyz/hakurei-shrine-promo-video/">在主站观看并阅读图文介绍 <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
+  </dialog>
 </body>
 </html>

@@ -1,0 +1,16 @@
+{
+  "name": "reimu-pages",
+  "private": true,
+  "scripts": {
+    "start": "hexo server --ip 127.0.0.1",
+    "build": "hexo generate && node -e \"require('node:fs').copyFileSync('public/index.html', 'index.html')\""
+  },
+  "hexo": {
+    "version": "8.1.2"
+  },
+  "dependencies": {
+    "hexo": "^8.1.2",
+    "hexo-renderer-ejs": "^2.0.0",
+    "hexo-server": "^3.0.0"
+  }
+}
